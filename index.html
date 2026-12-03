@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Harmony Studio</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #141918;
+        --panel: #202725;
+        --ink: #eef2ed;
+        --muted: #a9b9b2;
+        --accent: #90d0b4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.5 system-ui, sans-serif;
+      }
+      main {
+        max-width: 980px;
+        margin: auto;
+        padding: 36px 18px;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 44px);
+        letter-spacing: -1.6px;
+        margin: 0;
+      }
+      h2 {
+        margin: 0;
+        font-size: 30px;
+      }
+      p {
+        margin: 8px 0 20px;
+        color: var(--muted);
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid #39443e;
+        border-radius: 18px;
+        padding: clamp(14px, 3vw, 28px);
+        margin-top: 22px;
+      }
+      .buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      button,
+      select {
+        font: inherit;
+        color: var(--ink);
+        background: #303a35;
+        border: 1px solid #53615a;
+        border-radius: 9px;
+        padding: 9px 14px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      button[aria-pressed="true"],
+      button.primary {
+        background: var(--accent);
+        color: #14251d;
+        border-color: var(--accent);
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #d9b47c;
+        outline-offset: 3px;
+      }
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 20px 0;
+      }
+      .tag {
+        font-size: 12px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .notes {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 16px 0;
+      }
+      .notes span {
+        border: 1px solid #53615a;
+        padding: 6px 12px;
+        border-radius: 8px;
+      }
+      .keyboard {
+        position: relative;
+        height: clamp(130px, 25vw, 220px);
+        display: flex;
+        user-select: none;
+        touch-action: manipulation;
+      }
+      .key {
+        position: relative;
+        border: 1px solid #888;
+        border-radius: 0 0 5px 5px;
+        padding: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 10px;
+        font-size: clamp(9px, 1.5vw, 14px);
+        min-width: 0;
+      }
+      .white {
+        flex: 1;
+        background: #f5f3ec;
+        color: #26332d;
+      }
+      .black {
+        position: absolute;
+        top: 0;
+        height: 62%;
+        width: 4.5%;
+        z-index: 2;
+        background: #171b19;
+        color: #fff;
+        border-color: #0b0e0c;
+      }
+      .white.active {
+        background: #a4d7bd;
+      }
+      .black.active {
+        background: #398768;
+      }
+      .key:active,
+      .key.sounding {
+        background: #e8bc7c;
+        color: #18231d;
+      }
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .seq {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .seq button {
+        padding: 7px 10px;
+      }
+      .range {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      input[type="range"] {
+        accent-color: var(--accent);
+        width: 110px;
+      }
+      footer {
+        margin-top: 24px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid #39443e;
+        margin: 22px 0;
+      }
+      .builder-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .tiles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .tile {
+        border: 1px solid #53615a;
+        border-radius: 9px;
+        background: #303a35;
+        padding: 9px;
+        cursor: grab;
+      }
+      .tile small {
+        display: block;
+        color: var(--muted);
+      }
+      .slot {
+        min-width: 135px;
+        flex: 1;
+        max-width: 210px;
+        border: 1px solid #53615a;
+        border-radius: 10px;
+        padding: 10px;
+        background: #28332e;
+      }
+      .slot.playing {
+        outline: 2px solid var(--accent);
+      }
+      .slot button {
+        padding: 3px 7px;
+      }
+      .slot select {
+        padding: 4px;
+      }
+      .drop {
+        min-height: 100px;
+        padding: 12px;
+        border: 1px dashed #698577;
+        border-radius: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .drop.over,
+      .slot.over {
+        background: #486357;
+      }
+      .feedback {
+        border-left: 3px solid #90d0b4;
+        padding: 8px 12px;
+        margin: 10px 0;
+        background: #26332d;
+      }
+      .feedback b {
+        display: block;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      input[type="number"] {
+        width: 75px;
+        background: #303a35;
+        color: var(--ink);
+        border: 1px solid #53615a;
+        padding: 8px;
+        border-radius: 8px;
+      }
+      @media (max-width: 700px) {
+        .builder-grid {
+          grid-template-columns: 1fr;
+        }
+        .slot {
+          max-width: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="tag">Harmony lab · Multi-genre</div>
+      <h1>Harmony Studio V4</h1>
+      <p>
+        Build progressions across pop, rock, soul, R&B and jazz. Blend styles
+        freely and explore their harmonic vocabulary.
+      </p>
+      <section class="panel" id="builder">
+        <div class="tag">Composition workspace</div>
+        <h2>Progression builder</h2>
+        <p>
+          Drag chords into the timeline, or tap to add. Drag existing cards to
+          reorder, or use the arrows. Analysis follows your selected tonal
+          center.
+        </p>
+        <div class="toolbar">
+          <label
+            >Key
+            <select id="center"></select></label
+          ><label
+            >Scale / mode
+            <select id="scaleMode"></select></label
+          ><button id="transpose">Transpose section…</button
+          ><label
+            ><input type="checkbox" id="inScale" checked /> In-scale chords
+            only</label
+          ><label
+            >Chord root
+            <select id="rootFilter">
+              <option value="all">All roots</option>
+            </select></label
+          ><label
+            >Quality
+            <select id="qualityFilter">
+              <option value="all">All qualities</option>
+            </select></label
+          >
+          <p
+            id="scaleInfo"
+            class="small"
+            style="flex-basis: 100%; margin: 0"
+          ></p>
+          <label
+            >Section
+            <select id="section">
+              <option>Intro</option>
+              <option>Verse</option>
+              <option>Pre-chorus</option>
+              <option>Chorus</option>
+              <option>Bridge</option>
+            </select></label
+          ><label
+            >Load example
+            <select id="example">
+              <option value="">Choose…</option>
+              <option value="intro">Original intro</option>
+              <option value="seven">#07 Jazz ballad</option>
+              <option value="verse">Pop-soul verse</option>
+              <option value="chorus">4536251 chorus</option>
+              <option value="bridge">Relative minor bridge</option>
+            </select></label
+          ><button id="clear">Clear section</button>
+        </div>
+        <div class="tag">Style profiles · combine any</div>
+        <div class="buttons" id="styles" style="margin: 12px 0"></div>
+        <p class="small" id="styleHint"></p>
+        <label
+          ><input type="checkbox" id="filterStyle" /> Show only style-associated
+          chords</label
+        >
+        <div class="tag" style="margin-top: 16px">
+          Chord palette · tap or drag
+        </div>
+        <div class="tiles" id="palette"></div>
+        <hr />
+        <div class="tag">Timeline</div>
+        <p class="small">
+          Set duration in beats (4 beats = one bar in 4/4). Click a chord name
+          to inspect and audition it.
+        </p>
+        <div id="timeline" class="drop"></div>
+        <div class="toolbar">
+          <button class="primary" id="runBuilder">▶ Play section</button
+          ><button id="haltBuilder">Stop</button
+          ><label
+            >BPM
+            <input
+              id="builderBpm"
+              type="number"
+              min="40"
+              max="200"
+              value="76" /></label
+          ><label><input id="loopBuilder" type="checkbox" /> Loop</label
+          ><button id="copyBuilder">Copy progression</button
+          ><button id="exportBuilder">Export MIDI</button>
+        </div>
+        <div id="builderStatus" class="small" role="status"></div>
+        <hr />
+        <div class="tag">Harmonic analysis</div>
+        <div id="analysis"></div>
+        <p class="small">
+          Rule-based feedback, not an AI verdict: context, melody, rhythm and
+          voicing can change perceived function. Unusual resolutions are
+          creative options, not errors. The tonal center is chosen manually.
+        </p>
+      </section>
+      <section class="panel">
+        <div class="buttons" id="choices"></div>
+        <hr />
+        <div class="tag" id="roman"></div>
+        <h2 id="name"></h2>
+        <p id="description"></p>
+        <div class="toolbar">
+          <button class="primary" id="play">▶ Play chord</button
+          ><button id="arp">Arpeggiate</button
+          ><label
+            >Voicing
+            <select id="mode">
+              <option value="full">With root</option>
+              <option value="rootless">Rootless / bass separate</option>
+            </select></label
+          ><label
+            >Range
+            <select id="oct">
+              <option value="2">C2–C4</option>
+              <option value="3" selected>C3–C5</option>
+              <option value="4">C4–C6</option>
+            </select></label
+          ><label class="range"
+            >Volume
+            <input id="volume" type="range" min="0" max="100" value="45"
+          /></label>
+        </div>
+        <div
+          class="keyboard"
+          id="keyboard"
+          aria-label="Playable 25-key piano"
+        ></div>
+        <div class="notes" id="notes"></div>
+        <div class="small" id="tip"></div>
+        <p class="small">
+          Click any piano key to hear it. Green keys form the selected voicing.
+          The audio is a synthesized electric-piano approximation, not an Analog
+          Lab preset.
+        </p>
+      </section>
+      <section class="panel">
+        <div class="tag">Your composition</div>
+        <h2 style="font-size: 23px">Intro → verse transition</h2>
+        <p>
+          Hear your established intro resolving to Dm9. Use the individual chord
+          buttons to investigate voice leading.
+        </p>
+        <div class="seq" id="sequence"></div>
+        <div class="toolbar">
+          <button id="playseq" class="primary">▶ Play intro + resolution</button
+          ><button id="stop">Stop</button
+          ><label
+            >Tempo
+            <input type="range" id="tempo" min="50" max="120" value="75" />
+            <span id="bpm">75</span> BPM</label
+          >
+        </div>
+        <div class="small" id="status" role="status"></div>
+      </section>
+      <footer>
+        Standalone, offline-friendly · No external libraries · Chord examples
+        are illustrative, not prescribed songwriting choices.
+      </footer>
+    </main>
+    <script>
+      const chords = [
+        [
+          "Fmaj9",
+          "IVmaj9",
+          [5, 12, 16, 19, 21],
+          [12, 16, 19, 21],
+          "Warm subdominant; major seventh and ninth add softness.",
+          "Keep E and G as color tones.",
+        ],
+        [
+          "Fm6",
+          "iv(add6)",
+          [5, 12, 14, 17, 20],
+          [12, 14, 17, 20],
+          "Borrowed minor subdominant; bittersweet modal mixture.",
+          "A♭ is the minor third; D is the added sixth.",
+        ],
+        [
+          "Em7",
+          "iii7",
+          [4, 11, 14, 16, 19],
+          [11, 14, 16, 19],
+          "Gentle diatonic continuation.",
+          "G and D define the minor seventh quality.",
+        ],
+        [
+          "A7(♭13)",
+          "V7/ii",
+          [9, 13, 17, 19],
+          [13, 17, 19],
+          "Altered secondary dominant resolving toward D minor.",
+          "C♯ → D; G → F; F can remain as a common tone.",
+        ],
+        [
+          "Dm9",
+          "ii9",
+          [2, 12, 16, 17, 21],
+          [12, 16, 17, 21],
+          "Soft minor ninth; predominant or temporary resting point.",
+          "F, C and E give the minor ninth its color.",
+        ],
+        [
+          "G13",
+          "V13",
+          [7, 11, 14, 16, 17, 21],
+          [11, 14, 16, 17, 21],
+          "Dominant with natural thirteenth and ninth.",
+          "B → C and F → E create resolution.",
+        ],
+        [
+          "Cmaj9",
+          "Imaj9",
+          [0, 11, 14, 16, 19],
+          [11, 14, 16, 19],
+          "Tonic resolution; warm and spacious.",
+          "B and D add the major seventh and ninth.",
+        ],
+        [
+          "Am9",
+          "vi9",
+          [9, 12, 16, 19, 23],
+          [12, 16, 19, 23],
+          "Relative minor color.",
+          "C, G and B define the minor ninth.",
+        ],
+        [
+          "E7",
+          "V7/vi",
+          [4, 11, 14, 20],
+          [11, 14, 20],
+          "Secondary dominant toward A minor.",
+          "G♯ rises to A.",
+        ],
+        [
+          "D7",
+          "V7/V",
+          [2, 12, 18, 21],
+          [12, 18, 21],
+          "Secondary dominant toward G.",
+          "F♯ rises to G.",
+        ],
+        [
+          "Gm7",
+          "ii7/IV",
+          [7, 10, 14, 17],
+          [10, 14, 17],
+          "Predominant in a temporary F-major tonicization.",
+          "B♭ distinguishes it from G7.",
+        ],
+        [
+          "C13",
+          "V13/IV",
+          [0, 10, 14, 16, 21],
+          [10, 14, 16, 21],
+          "Dominant toward F major.",
+          "E → F and B♭ → A.",
+        ],
+      ];
+      chords.push(
+        [
+          "Fm9",
+          "iv9",
+          [5, 12, 15, 19, 20],
+          [12, 15, 19, 20],
+          "Borrowed minor subdominant with ninth.",
+          "A♭ can descend to G.",
+        ],
+        [
+          "Gm9",
+          "ii9/IV",
+          [7, 10, 14, 17, 21],
+          [10, 14, 17, 21],
+          "Secondary predominant toward F.",
+          "Try C13 next.",
+        ],
+        [
+          "Cmaj9/E",
+          "Imaj9/E",
+          [4, 12, 14, 19, 23],
+          [12, 14, 19, 23],
+          "First inversion tonic.",
+          "E in bass supports a descending line.",
+        ],
+        [
+          "Em7/G",
+          "iii7/G",
+          [7, 11, 14, 16, 19],
+          [11, 14, 16, 19],
+          "First inversion E minor seventh.",
+          "G in bass.",
+        ],
+        [
+          "E7(♭13)",
+          "V7/vi",
+          [4, 12, 14, 20],
+          [12, 14, 20],
+          "Altered dominant toward Am.",
+          "G♯ rises to A.",
+        ],
+        [
+          "Gadd9",
+          "V",
+          [7, 11, 14, 21],
+          [11, 14, 21],
+          "Major dominant triad with added ninth.",
+          "A adds color.",
+        ],
+        [
+          "G13sus4",
+          "Vsus",
+          [7, 12, 16, 17, 21],
+          [12, 16, 17, 21],
+          "Suspended dominant.",
+          "C can resolve to B.",
+        ],
+        [
+          "G/B",
+          "V/3rd",
+          [11, 14, 19],
+          [14, 19, 23],
+          "First inversion G major.",
+          "B bass can descend to A.",
+        ],
+        [
+          "Cmaj7",
+          "Imaj7",
+          [0, 11, 16, 19],
+          [11, 16, 19],
+          "Stable tonic.",
+          "B adds warmth.",
+        ],
+        [
+          "Am7",
+          "vi7",
+          [9, 12, 16, 19],
+          [12, 16, 19],
+          "Relative minor.",
+          "Try Dm9 or Fmaj9.",
+        ],
+        [
+          "Fmaj7",
+          "IVmaj7",
+          [5, 12, 16, 21],
+          [12, 16, 21],
+          "Subdominant.",
+          "Try G or Fm6.",
+        ],
+        [
+          "G7",
+          "V7",
+          [7, 11, 14, 17],
+          [11, 14, 17],
+          "Dominant.",
+          "B and F resolve toward C and E.",
+        ],
+        [
+          "E♭maj7",
+          "♭IIImaj7",
+          [3, 10, 14, 19],
+          [10, 14, 19],
+          "Borrowed from C minor.",
+          "Try Dm9.",
+        ],
+        [
+          "Bm7♭5",
+          "viiø7",
+          [11, 14, 17, 21],
+          [14, 17, 21],
+          "Half diminished.",
+          "Try E7 toward Am.",
+        ],
+        [
+          "Em7♭5",
+          "iiø7/ii",
+          [4, 10, 14, 19],
+          [10, 14, 19],
+          "Predominant toward D minor.",
+          "Try A7.",
+        ],
+        [
+          "A7",
+          "V7/ii",
+          [9, 13, 16, 19],
+          [13, 16, 19],
+          "Secondary dominant.",
+          "Try Dm9.",
+        ]
+      );
+
+      const extraSpecs = [
+        ["C", "I", 0, [0, 4, 7]],
+        ["Dm", "ii", 2, [0, 3, 7]],
+        ["Em", "iii", 4, [0, 3, 7]],
+        ["F", "IV", 5, [0, 4, 7]],
+        ["G", "V", 7, [0, 4, 7]],
+        ["Am", "vi", 9, [0, 3, 7]],
+        ["Bdim", "vii°", 11, [0, 3, 6]],
+        ["C5", "I5", 0, [0, 7]],
+        ["F5", "IV5", 5, [0, 7]],
+        ["G5", "V5", 7, [0, 7]],
+        ["A5", "VI5", 9, [0, 7]],
+        ["B♭", "♭VII", 10, [0, 4, 7]],
+        ["E♭", "♭III", 3, [0, 4, 7]],
+        ["A♭", "♭VI", 8, [0, 4, 7]],
+        ["Cadd9", "Iadd9", 0, [0, 4, 7, 14]],
+        ["Csus2", "Isus2", 0, [0, 2, 7]],
+        ["Gsus4", "Vsus4", 7, [0, 5, 7]],
+        ["C7", "V7/IV", 0, [0, 4, 7, 10]],
+        ["Dm7", "ii7", 2, [0, 3, 7, 10]],
+        ["F6", "IV6 (added sixth)", 5, [0, 4, 7, 9]],
+        ["C6/9", "I6/9", 0, [0, 4, 7, 9, 14]],
+        ["Dm11", "ii11", 2, [0, 3, 7, 10, 14, 17]],
+        ["Am11", "vi11", 9, [0, 3, 7, 10, 14, 17]],
+        ["G7(♭9)", "V7(♭9)", 7, [0, 4, 7, 10, 13]],
+        ["E7(♭9)", "V7/vi", 4, [0, 4, 7, 10, 13]],
+        ["B♭7", "♭VII7", 10, [0, 4, 7, 10]],
+        ["D♭7", "♭II7", 1, [0, 4, 7, 10]],
+        ["D", "V/V (major triad)", 2, [0, 4, 7]],
+        ["E", "V/vi (major triad)", 4, [0, 4, 7]],
+        ["Fm", "iv", 5, [0, 3, 7]],
+        ["Cm", "i (borrowed)", 0, [0, 3, 7]],
+        ["Gm", "v (borrowed)", 7, [0, 3, 7]],
+        ["Am/G", "vi/G", 9, [0, 3, 7, 10], 7],
+        ["F♯dim7", "♯iv°7", 6, [0, 3, 6, 9]],
+      ];
+      for (const [n, r, root, ints, bass] of extraSpecs) {
+        let upper = [...new Set(ints.map((v) => 12 + ((root + v) % 12)))].sort(
+          (a, b) => a - b
+        );
+        let full = [
+          bass ?? root,
+          ...upper.filter((v) => v % 12 !== (bass ?? root)),
+        ];
+        chords.push([
+          n,
+          r,
+          full,
+          upper.filter((v) => v % 12 !== root),
+          "Chord tones: " +
+            ints
+              .map(
+                (v) =>
+                  [
+                    "C",
+                    "C♯",
+                    "D",
+                    "E♭",
+                    "E",
+                    "F",
+                    "F♯",
+                    "G",
+                    "A♭",
+                    "A",
+                    "B♭",
+                    "B",
+                  ][(root + v) % 12]
+              )
+              .join(" · "),
+          "Try different inversions and listen in context.",
+        ]);
+      }
+      const $ = (id) => document.getElementById(id),
+        white = [0, 2, 4, 5, 7, 9, 11],
+        names = [
+          "C",
+          "C♯",
+          "D",
+          "E♭",
+          "E",
+          "F",
+          "F♯",
+          "G",
+          "A♭",
+          "A",
+          "B♭",
+          "B",
+        ];
+      let selected = 6,
+        ctx,
+        master,
+        voices = [],
+        timers = [],
+        running = false;
+      const seq = [0, 1, 2, 3, 4];
+      function label(n) {
+        let s = names[n % 12];
+        if (selected === 8 && n % 12 === 8) s = "G♯";
+        return s + (+$("oct").value + Math.floor(n / 12));
+      }
+      function active() {
+        return chords[selected][$("mode").value === "full" ? 2 : 3];
+      }
+      function select(i) {
+        selected = i;
+        render();
+      }
+      function render() {
+        const c = chords[selected];
+        $("roman").textContent = c[1];
+        $("name").textContent = c[0];
+        $("description").textContent = c[4];
+        $("tip").textContent =
+          c[5] +
+          ($("mode").value === "rootless"
+            ? " · Supply the root on a separate bass track."
+            : "");
+        $("choices")
+          .querySelectorAll("button")
+          .forEach((b, i) => b.setAttribute("aria-pressed", i === selected));
+        $("notes").replaceChildren(
+          ...active().map((n) => {
+            let s = document.createElement("span");
+            s.textContent = label(n);
+            return s;
+          })
+        );
+        $("keyboard").replaceChildren();
+        let count = 0;
+        for (let n = 0; n < 25; n++) {
+          let w = white.includes(n % 12),
+            b = document.createElement("button");
+          b.className =
+            "key " +
+            (w ? "white" : "black") +
+            (active().includes(n) ? " active" : "");
+          b.textContent = w || active().includes(n) ? label(n) : "";
+          b.setAttribute("aria-label", label(n));
+          if (w) count++;
+          else b.style.left = `${(count / 15) * 100 - 2.25}%`;
+          b.onclick = () => {
+            init();
+            tone(n, ctx.currentTime, 0.8);
+            b.classList.add("sounding");
+            setTimeout(() => b.classList.remove("sounding"), 250);
+          };
+          $("keyboard").append(b);
+        }
+      }
+      function init() {
+        if (!ctx) {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+          master = ctx.createGain();
+          master.connect(ctx.destination);
+        }
+        ctx.resume();
+        master.gain.value = (+$("volume").value / 100) * 0.7;
+      }
+      function tone(n, t, d = 1.8) {
+        let midi = 12 * (+$("oct").value + 1) + n,
+          f = 440 * 2 ** ((midi - 69) / 12);
+        let g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.12, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.035, t + Math.min(0.22, d * 0.6));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        g.connect(master);
+        for (const [ratio, amp] of [
+          [1, 1],
+          [2, 0.24],
+          [3, 0.07],
+          [4, 0.025],
+        ]) {
+          let o = ctx.createOscillator(),
+            a = ctx.createGain();
+          o.type = "sine";
+          o.frequency.value = f * ratio;
+          a.gain.value = amp;
+          o.connect(a);
+          a.connect(g);
+          o.start(t);
+          o.stop(t + d + 0.03);
+          voices.push(o);
+          o.onended = () => {
+            voices = voices.filter((v) => v !== o);
+            a.disconnect();
+            o.disconnect();
+          };
+        }
+      }
+      function play(arpeggio = false) {
+        init();
+        let t = ctx.currentTime + 0.02;
+        active().forEach((n, i) => tone(n, t + (arpeggio ? i * 0.15 : 0)));
+      }
+      function stop() {
+        timers.forEach(clearTimeout);
+        timers = [];
+        voices.forEach((o) => {
+          try {
+            o.stop();
+          } catch (e) {}
+        });
+        voices = [];
+        running = false;
+        $("status").textContent = "";
+        $("playseq").disabled = false;
+      }
+      chords.forEach((c, i) => {
+        let b = document.createElement("button");
+        b.textContent = c[0];
+        b.onclick = () => select(i);
+        $("choices").append(b);
+      });
+      seq.forEach((i, j) => {
+        if (j) {
+          let s = document.createElement("span");
+          s.textContent = "→";
+          $("sequence").append(s);
+        }
+        let b = document.createElement("button");
+        b.textContent = chords[i][0];
+        b.onclick = () => {
+          select(i);
+          play();
+        };
+        $("sequence").append(b);
+      });
+      $("play").onclick = () => play();
+      $("arp").onclick = () => play(true);
+      $("mode").onchange = render;
+      $("oct").onchange = render;
+      $("volume").oninput = () => {
+        if (master) master.gain.value = (+$("volume").value / 100) * 0.7;
+      };
+      $("tempo").oninput = () => ($("bpm").textContent = $("tempo").value);
+      $("stop").onclick = stop;
+      $("playseq").onclick = () => {
+        stop();
+        init();
+        running = true;
+        $("playseq").disabled = true;
+        let ms = 240000 / +$("tempo").value;
+        seq.forEach((i, j) =>
+          timers.push(
+            setTimeout(() => {
+              select(i);
+              $("status").textContent = "Playing " + chords[i][0];
+              active().forEach((n) =>
+                tone(n, ctx.currentTime + 0.02, (ms / 1000) * 0.96)
+              );
+            }, j * ms)
+          )
+        );
+        timers.push(
+          setTimeout(() => {
+            running = false;
+            $("playseq").disabled = false;
+            $("status").textContent = "Resolution complete.";
+          }, seq.length * ms)
+        );
+      };
+      render();
+      const ids = Object.fromEntries(chords.map((c, i) => [c[0], i]));
+      const examples = {
+        intro: ["Fmaj9", "Fm6", "Em7", "A7(♭13)", "Dm9"],
+        seven: ["Cmaj9", "Gm9", "C13", "Fmaj9", "Fm6", "Cmaj9"],
+        verse: ["Cmaj9", "Am9", "Dm9", "G13"],
+        chorus: ["Fmaj9", "Gadd9", "Em7", "Am9", "Dm9", "G13", "Cmaj9"],
+        bridge: ["Am9", "Em7/G", "Fmaj9", "E7(♭13)"],
+      };
+      let project = {
+          Intro: examples.seven.map((n, i) => ({
+            id: ids[n],
+            beats: i === 0 || i === 5 ? 8 : 4,
+          })),
+          Verse: [],
+          "Pre-chorus": [],
+          Chorus: [],
+          Bridge: [],
+        },
+        drag = null,
+        playing = -1,
+        generation = 0;
+      try {
+        let saved = JSON.parse(localStorage.getItem("harmony-builder-v2"));
+        if (
+          saved &&
+          Object.keys(project).every(
+            (k) =>
+              Array.isArray(saved[k]) &&
+              saved[k].every(
+                (x) =>
+                  Number.isInteger(x.id) &&
+                  chords[x.id] &&
+                  [1, 2, 3, 4, 6, 8, 12, 16].includes(x.beats)
+              )
+          )
+        )
+          project = saved;
+      } catch (e) {}
+      const list = () => project[$("section").value];
+      const save = () => {
+        try {
+          localStorage.setItem("harmony-builder-v4", JSON.stringify(project));
+        } catch (e) {}
+      };
+      const el = (tag, txt, cls) => {
+        let e = document.createElement(tag);
+        if (txt !== undefined) e.textContent = txt;
+        if (cls) e.className = cls;
+        return e;
+      };
+      const roots = [
+        5, 5, 4, 9, 2, 7, 0, 9, 4, 2, 7, 0, 5, 7, 0, 4, 4, 7, 7, 7, 0, 9, 5, 7,
+        3, 11, 4, 9,
+      ];
+      const minorRomans = [
+        "VImaj9",
+        "vi(add6) (borrowed)",
+        "v7",
+        "V7/iv",
+        "iv9",
+        "♭VII13",
+        "IIImaj9",
+        "i9",
+        "V7",
+        "V7/♭VII",
+        "ii/VI",
+        "V/VI",
+        "vi9 (borrowed)",
+        "ii/VI",
+        "III/E",
+        "v7/G",
+        "V7(♭13)",
+        "♭VII",
+        "♭VIIsus",
+        "♭VII/B",
+        "IIImaj7",
+        "i7",
+        "VImaj7",
+        "♭VII7",
+        "♭Vmaj7 (chromatic)",
+        "iiø7",
+        "vø7 (chromatic)",
+        "V7/iv",
+      ];
+      roots.push(...extraSpecs.map((x) => x[2]));
+      minorRomans.push(
+        "III",
+        "iv",
+        "v",
+        "VI",
+        "VII",
+        "i",
+        "ii°",
+        "III5",
+        "VI5",
+        "VII5",
+        "i5",
+        "♭II",
+        "♭V",
+        "VII? (chromatic)",
+        "IIIadd9",
+        "IIIsus2",
+        "VIIsus4",
+        "V/VI",
+        "iv7",
+        "VI(add6)",
+        "III6/9",
+        "iv11",
+        "i11",
+        "V/III",
+        "V/i",
+        "♭II7",
+        "chromatic dominant",
+        "IV (Dorian color)",
+        "V",
+        "vi (borrowed)",
+        "iii (chromatic)",
+        "v of III",
+        "i/G",
+        "chromatic diminished"
+      );
+      minorRomans[41] = "A♭ major (chromatic)";
+      function roman(i) {
+        return $("center").value === "9" ? minorRomans[i] : chords[i][1];
+      }
+      function add(i, at = list().length) {
+        list().splice(at, 0, { id: i, beats: 4 });
+        refresh();
+      }
+      function refresh() {
+        save();
+        draw();
+        analyze();
+      }
+      function dropAt(at) {
+        if (!drag) return;
+        if (drag.type === "palette") add(drag.id, at);
+        else {
+          let a = list(),
+            from = drag.index;
+          if (from < at) at--;
+          let x = a.splice(from, 1)[0];
+          if (x) a.splice(at, 0, x);
+          refresh();
+        }
+        drag = null;
+      }
+      function target(e, at) {
+        e.ondragover = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          e.classList.add("over");
+        };
+        e.ondragleave = () => e.classList.remove("over");
+        e.ondrop = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          e.classList.remove("over");
+          dropAt(at);
+        };
+      }
+      function draw() {
+        let a = list(),
+          t = $("timeline");
+        t.replaceChildren();
+        target(t, a.length);
+        if (!a.length)
+          t.append(el("span", "Drop or tap a chord to begin.", "muted"));
+        a.forEach((x, i) => {
+          let card = el(
+            "div",
+            undefined,
+            "slot" + (playing === i ? " playing" : "")
+          );
+          card.draggable = true;
+          card.ondragstart = (e) => {
+            drag = { type: "slot", index: i };
+            e.dataTransfer.setData("text/plain", String(i));
+          };
+          card.ondragend = () => (drag = null);
+          target(card, i);
+          let b = el("button", chords[x.id][0]);
+          b.onclick = () => {
+            select(x.id);
+            play();
+          };
+          card.append(el("small", `#${i + 1} · ${roman(x.id)}`), el("br"), b);
+          let controls = el("div", undefined, "toolbar");
+          controls.style.margin = "8px 0 0";
+          let d = el("select");
+          d.setAttribute("aria-label", "Duration in beats");
+          [1, 2, 3, 4, 6, 8, 12, 16].forEach((n) => {
+            let o = el("option", n + " beats");
+            o.value = n;
+            d.append(o);
+          });
+          d.value = x.beats;
+          d.onchange = () => {
+            x.beats = +d.value;
+            refresh();
+          };
+          controls.append(d);
+          for (let [txt, fn, disabled] of [
+            [
+              "←",
+              () => {
+                [a[i - 1], a[i]] = [a[i], a[i - 1]];
+                refresh();
+              },
+              i === 0,
+            ],
+            [
+              "→",
+              () => {
+                [a[i + 1], a[i]] = [a[i], a[i + 1]];
+                refresh();
+              },
+              i === a.length - 1,
+            ],
+            [
+              "×",
+              () => {
+                a.splice(i, 1);
+                refresh();
+              },
+              false,
+            ],
+          ]) {
+            let q = el("button", txt);
+            q.disabled = disabled;
+            q.onclick = fn;
+            controls.append(q);
+          }
+          card.append(controls);
+          t.append(card);
+        });
+      }
+      function analyze() {
+        let a = list(),
+          out = $("analysis");
+        out.replaceChildren();
+        if (!a.length) {
+          out.append(el("p", "Add chords to see functions and transitions."));
+          return;
+        }
+        let beats = a.reduce((s, x) => s + x.beats, 0);
+        out.append(
+          el(
+            "p",
+            `${a.length} chords · ${beats / 4} bars · ${Math.round(
+              (beats * 60) / (+$("builderBpm").value || 76)
+            )} seconds`
+          )
+        );
+        function note(h, d) {
+          let e = el("div", undefined, "feedback");
+          e.append(el("b", h), el("span", d));
+          out.append(e);
+        }
+        let dom = {
+          45: 5,
+          51: 0,
+          52: 9,
+          54: 0,
+          55: 7,
+          56: 9,
+          3: 2,
+          5: 0,
+          8: 9,
+          9: 7,
+          11: 5,
+          16: 9,
+          18: 0,
+          23: 0,
+          27: 2,
+        };
+        a.forEach((x, i) => {
+          let y = a[i + 1];
+          if (!y) return;
+          let r = roots[x.id],
+            n = roots[y.id],
+            c = chords[x.id],
+            d = chords[y.id],
+            title = c[0] + " → " + d[0],
+            msg = [];
+          if (dom[x.id] !== undefined)
+            msg.push(
+              n === dom[x.id]
+                ? "Expected dominant resolution."
+                : x.id === 5 && n === 9
+                ? "Deceptive resolution to Am; delays tonic arrival."
+                : "Dominant takes an alternative route; listen for whether tension is sustained or redirected."
+            );
+          if ([0, 22].includes(x.id) && [1, 12].includes(y.id))
+            msg.push("Major IV to minor iv: modal mixture, A → A♭.");
+          if ([1, 12].includes(x.id) && n === 0)
+            msg.push("Minor plagal resolution: A♭ → G, F → E.");
+          if ([10, 13].includes(x.id) && y.id === 11)
+            msg.push("Secondary ii–V preparing F major.");
+          if (x.id === 4 && [5, 23, 18].includes(y.id))
+            msg.push("Predominant to dominant: ii–V in C.");
+          if (x.id === 2 && [3, 27].includes(y.id))
+            msg.push("iii to secondary dominant of ii; prepares D minor.");
+          if (x.id === 24 || y.id === 24)
+            msg.push("Chromatic modal color from parallel C minor.");
+          let common = [...new Set(c[2].map((v) => v % 12))].filter((v) =>
+            d[2].some((w) => w % 12 === v)
+          );
+          let bass1 = c[2][0] % 12,
+            bass2 = d[2][0] % 12;
+          msg.push(
+            `Bass: ${names[bass1]} → ${names[bass2]}. ${
+              common.length
+                ? "Shared voiced pitch classes: " +
+                  common.map((v) => names[v]).join(", ") +
+                  "."
+                : "No shared pitch classes in these voicings; try inversions for smoother motion."
+            }`
+          );
+          note(title, msg.join(" "));
+        });
+        let last = a[a.length - 1],
+          home = $("center").value === "9" ? 9 : 0;
+        note(
+          "Section ending",
+          roots[last.id] === home
+            ? "Ends on the selected tonic root; potential resting point."
+            : dom[last.id] !== undefined
+            ? "Ends on a dominant; try resolving to " +
+              names[dom[last.id]] +
+              " or deliberately delay it."
+            : "Ends away from the selected tonic; useful for connecting sections."
+        );
+        if (
+          a.length > 2 &&
+          a.every(
+            (x, i) =>
+              !i ||
+              [1, 2].includes(
+                (chords[a[i - 1].id][2][0] - chords[x.id][2][0] + 12) % 12
+              )
+          )
+        )
+          note(
+            "Descending bass",
+            "Stepwise bass descent can support a lyrical ballad melody."
+          );
+      }
+      chords.forEach((c, i) => {
+        let b = el("button", c[0], "tile");
+        b.draggable = true;
+        b.onclick = () => add(i);
+        b.ondragstart = (e) => {
+          drag = { type: "palette", id: i };
+          e.dataTransfer.setData("text/plain", c[0]);
+        };
+        b.ondragend = () => (drag = null);
+        $("palette").append(b);
+      });
+      function halt() {
+        generation++;
+        stop();
+        playing = -1;
+        draw();
+        $("builderStatus").textContent = "Stopped.";
+      }
+      function run() {
+        halt();
+        if (!list().length) return;
+        init();
+        let gen = generation,
+          a = list().map((x) => ({ ...x })),
+          beat = 60 / Math.max(40, Math.min(200, +$("builderBpm").value || 76));
+        function step(i) {
+          if (gen !== generation) return;
+          if (i === a.length) {
+            if ($("loopBuilder").checked) {
+              step(0);
+              return;
+            }
+            playing = -1;
+            draw();
+            $("builderStatus").textContent = "Finished.";
+            return;
+          }
+          let x = a[i];
+          playing = i;
+          select(x.id);
+          draw();
+          $("builderStatus").textContent = "Playing " + chords[x.id][0];
+          chords[x.id][2].forEach((n) =>
+            tone(
+              n,
+              ctx.currentTime + 0.02,
+              Math.max(0.28, x.beats * beat * 0.93)
+            )
+          );
+          timers.push(setTimeout(() => step(i + 1), x.beats * beat * 1000));
+        }
+        step(0);
+      }
+      $("runBuilder").onclick = run;
+      $("haltBuilder").onclick = halt;
+      $("section").onchange = () => {
+        halt();
+        $("example").value = "";
+        refresh();
+      };
+      $("center").onchange = refresh;
+      $("builderBpm").onchange = analyze;
+      $("clear").onclick = () => {
+        halt();
+        project[$("section").value] = [];
+        refresh();
+      };
+      $("example").onchange = () => {
+        let e = $("example").value;
+        if (!examples[e]) return;
+        halt();
+        project[$("section").value] = examples[e].map((n, i) => ({
+          id: ids[n],
+          beats: e === "seven" && (i === 0 || i === 5) ? 8 : 4,
+        }));
+        if (e === "bridge") $("center").value = "9";
+        refresh();
+        $("example").value = "";
+      };
+      $("copyBuilder").onclick = async () => {
+        let t = list()
+          .map((x) => chords[x.id][0] + " (" + x.beats + " beats)")
+          .join(" → ");
+        try {
+          await navigator.clipboard.writeText(t);
+          $("builderStatus").textContent = "Copied.";
+        } catch (e) {
+          $("builderStatus").textContent = t;
+        }
+      };
+      function vlq(n) {
+        let a = [n & 127];
+        while ((n >>= 7)) a.unshift((n & 127) | 128);
+        return a;
+      }
+      function bytes(n, k) {
+        return Array.from(
+          { length: k },
+          (_, i) => (n >>> ((k - i - 1) * 8)) & 255
+        );
+      }
+      $("exportBuilder").onclick = () => {
+        if (!list().length) return;
+        let bpm = Math.max(40, Math.min(200, +$("builderBpm").value || 76)),
+          tempo = Math.round(60000000 / bpm),
+          track = [0, 255, 81, 3, ...bytes(tempo, 3)];
+        for (let x of list()) {
+          let ns = chords[x.id][2].map((n) => 12 * (+$("oct").value + 1) + n);
+          for (let n of ns) track.push(0, 144, n, 80);
+          ns.forEach((n, i) =>
+            track.push(...vlq(i ? 0 : x.beats * 480), 128, n, 0)
+          );
+        }
+        track.push(0, 255, 47, 0);
+        let data = new Uint8Array([
+          77,
+          84,
+          104,
+          100,
+          0,
+          0,
+          0,
+          6,
+          0,
+          0,
+          0,
+          1,
+          1,
+          224,
+          77,
+          84,
+          114,
+          107,
+          ...bytes(track.length, 4),
+          ...track,
+        ]);
+        let url = URL.createObjectURL(new Blob([data], { type: "audio/midi" })),
+          a = el("a");
+        a.href = url;
+        a.download = $("section").value + ".mid";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      const profiles = {
+        Pop: {
+          ch: [
+            "C",
+            "Dm",
+            "Em",
+            "F",
+            "G",
+            "Am",
+            "Cadd9",
+            "Csus2",
+            "Gsus4",
+            "G/B",
+            "Cmaj7",
+            "Am7",
+            "Fmaj7",
+            "Dm7",
+            "G7",
+            "E7",
+            "Fm",
+            "Fm6",
+          ],
+          tips: "Prioritize melodic hooks, clear phrase lengths and recognizable tonal centers. Try I–V–vi–IV or IV–V–iii–vi.",
+        },
+        Rock: {
+          ch: [
+            "C",
+            "Dm",
+            "Em",
+            "F",
+            "G",
+            "Am",
+            "C5",
+            "F5",
+            "G5",
+            "A5",
+            "B♭",
+            "E♭",
+            "A♭",
+            "Csus2",
+            "Gsus4",
+            "Cadd9",
+            "D",
+            "E",
+            "Cm",
+            "Gm",
+            "Fm",
+          ],
+          tips: "Try power chords, modal mixture (♭VII, ♭III, ♭VI), riffs and pedal bass. A dominant cadence is optional; fifth-only chords do not specify major or minor.",
+        },
+        Soul: {
+          ch: [
+            "Cmaj7",
+            "Fmaj7",
+            "Am7",
+            "Dm7",
+            "G7",
+            "C7",
+            "E7",
+            "A7",
+            "F6",
+            "C6/9",
+            "Fm6",
+            "Cmaj9",
+            "Dm9",
+            "G13",
+            "Gm7",
+            "C13",
+            "Am/G",
+          ],
+          tips: "Explore gospel-like plagal motion, dominant chains, inversions and bass-led transitions. Leave space for expressive vocals.",
+        },
+        "R&B": {
+          ch: [
+            "Cmaj9",
+            "Fmaj9",
+            "Dm9",
+            "Am9",
+            "Em7",
+            "G13",
+            "Fm9",
+            "Fm6",
+            "Gm9",
+            "C13",
+            "A7(♭13)",
+            "E7(♭13)",
+            "G13sus4",
+            "Dm11",
+            "Am11",
+            "C6/9",
+            "Cmaj9/E",
+            "Em7/G",
+          ],
+          tips: "Explore ninths, elevenths, common tones and syncopated chord placement. Repeating a short loop can be intentional.",
+        },
+        Jazz: {
+          ch: [
+            "Cmaj7",
+            "Cmaj9",
+            "Dm7",
+            "Dm9",
+            "G7",
+            "G13",
+            "G7(♭9)",
+            "Gm7",
+            "Gm9",
+            "C7",
+            "C13",
+            "Fmaj9",
+            "Bm7♭5",
+            "Em7♭5",
+            "A7",
+            "E7",
+            "E7(♭9)",
+            "D♭7",
+            "B♭7",
+            "F♯dim7",
+            "Dm11",
+            "C6/9",
+          ],
+          tips: "Explore ii–V–I, secondary ii–V, altered dominants and tritone substitutions. Guide tones (thirds and sevenths) often matter more than chord density.",
+        },
+      };
+      let chosen = new Set();
+      try {
+        chosen = new Set(
+          JSON.parse(localStorage.getItem("harmony-styles") || "[]").filter(
+            (x) => profiles[x]
+          )
+        );
+      } catch (e) {}
+      const styleButtons = $("styles");
+      function updateStyles() {
+        styleButtons.replaceChildren();
+        for (let name of Object.keys(profiles)) {
+          let b = el("button", name);
+          b.setAttribute("aria-pressed", chosen.has(name));
+          b.onclick = () => {
+            chosen.has(name) ? chosen.delete(name) : chosen.add(name);
+            updateStyles();
+            analyze();
+          };
+          styleButtons.append(b);
+        }
+        let all = el("button", "All styles / neutral");
+        all.setAttribute("aria-pressed", !chosen.size);
+        all.onclick = () => {
+          chosen.clear();
+          updateStyles();
+          analyze();
+        };
+        styleButtons.append(all);
+        let relevant = new Set([...chosen].flatMap((x) => profiles[x].ch));
+        [...$("palette").children].forEach((b, i) => {
+          let hit = relevant.has(chords[i][0]);
+          b.hidden = !!($("filterStyle").checked && chosen.size && !hit);
+          b.style.borderColor = chosen.size && hit ? "var(--accent)" : "";
+        });
+        $("styleHint").textContent = chosen.size
+          ? "Blended profile: " +
+            [...chosen].join(" + ") +
+            " · highlighted chords are suggestions, not restrictions."
+          : "Neutral mode: full chord library, no stylistic preference.";
+        try {
+          localStorage.setItem("harmony-styles", JSON.stringify([...chosen]));
+        } catch (e) {}
+      }
+      $("filterStyle").onchange = updateStyles;
+      const baseAnalyze = analyze;
+      analyze = function () {
+        baseAnalyze();
+        let a = list();
+        if (!a.length) return;
+        let out = $("analysis");
+        function addFeedback(h, d) {
+          let e = el("div", undefined, "feedback");
+          e.append(el("b", h), el("span", d));
+          out.append(e);
+        }
+        let ns = a.map((x) => chords[x.id][0]);
+        let rs = a.map((x) => roots[x.id]);
+        for (let name of chosen) {
+          let p = profiles[name],
+            hits = ns.filter((n) => p.ch.includes(n)).length;
+          addFeedback(
+            name + " lens",
+            p.tips +
+              " " +
+              hits +
+              " of " +
+              ns.length +
+              " chord occurrences match this illustrative palette; this is not a genre score."
+          );
+        }
+        for (let i = 0; i < a.length - 1; i++) {
+          let x = ns[i],
+            y = ns[i + 1];
+          if (x === "D♭7" && roots[a[i + 1].id] === 0)
+            addFeedback(
+              "Tritone substitution",
+              "D♭7 → " +
+                y +
+                ": chromatic bass descent toward C; D♭7 shares the dominant tritone with G7."
+            );
+          if (x === "B♭7" && roots[a[i + 1].id] === 0)
+            addFeedback(
+              "Backdoor dominant",
+              "B♭7 → " + y + ": a soul/jazz-flavored ♭VII7 → I resolution in C."
+            );
+          if (x === "Gsus4" && y === "G")
+            addFeedback(
+              "Suspension resolution",
+              "C → B releases the suspended fourth into the third."
+            );
+        }
+        if (rs.some((r) => [3, 8, 10].includes(r)) && $("center").value === "0")
+          addFeedback(
+            "Modal color",
+            "♭III, ♭VI or ♭VII roots appear; these can support rock/modal or ballad mixture depending on chord quality and melody."
+          );
+        if (ns.some((n) => /5$/.test(n)))
+          addFeedback(
+            "Power chords",
+            "Fifth-only voicings leave major/minor quality open; use melody and riffs to establish mode."
+          );
+      };
+      const newExamples = {
+        rock: ["C5", "B♭", "F5", "C5"],
+        pop: ["C", "G/B", "Am", "F"],
+        soul: ["Cmaj7", "Am7", "Dm7", "G7", "Fmaj7", "Fm6", "Cmaj7"],
+        jazz: ["Dm9", "G13", "Cmaj9", "Gm9", "C13", "Fmaj9"],
+        fusion: ["Cadd9", "B♭", "Fmaj9", "Fm6", "Cmaj9"],
+      };
+      for (let [k, v] of Object.entries(newExamples)) {
+        examples[k] = v;
+        let o = el("option", k[0].toUpperCase() + k.slice(1) + " practice");
+        o.value = k;
+        $("example").append(o);
+      }
+      updateStyles();
+      refresh();
+
+      // V4: absolute chord identities, modal analysis and independent section tonal centers.
+      const scales = {
+        Ionian: [0, 2, 4, 5, 7, 9, 11],
+        Dorian: [0, 2, 3, 5, 7, 9, 10],
+        Phrygian: [0, 1, 3, 5, 7, 8, 10],
+        Lydian: [0, 2, 4, 6, 7, 9, 11],
+        Mixolydian: [0, 2, 4, 5, 7, 9, 10],
+        Aeolian: [0, 2, 3, 5, 7, 8, 10],
+        Locrian: [0, 1, 3, 5, 6, 8, 10],
+        "Harmonic minor": [0, 2, 3, 5, 7, 8, 11],
+        "Melodic minor": [0, 2, 3, 5, 7, 9, 11],
+      };
+      const qualities = {
+        "": [0, 4, 7],
+        m: [0, 3, 7],
+        dim: [0, 3, 6],
+        aug: [0, 4, 8],
+        5: [0, 7],
+        sus2: [0, 2, 7],
+        sus4: [0, 5, 7],
+        add9: [0, 4, 7, 14],
+        "m(add9)": [0, 3, 7, 14],
+        6: [0, 4, 7, 9],
+        m6: [0, 3, 7, 9],
+        "6/9": [0, 4, 7, 9, 14],
+        maj7: [0, 4, 7, 11],
+        m7: [0, 3, 7, 10],
+        7: [0, 4, 7, 10],
+        "m7♭5": [0, 3, 6, 10],
+        dim7: [0, 3, 6, 9],
+        mMaj7: [0, 3, 7, 11],
+        maj9: [0, 4, 7, 11, 14],
+        m9: [0, 3, 7, 10, 14],
+        9: [0, 4, 7, 10, 14],
+        m11: [0, 3, 7, 10, 14, 17],
+        maj13: [0, 4, 7, 11, 14, 21],
+        13: [0, 4, 7, 10, 14, 21],
+        "7(♭9)": [0, 4, 7, 10, 13],
+        "7(♯9)": [0, 4, 7, 10, 15],
+        "7(♭13)": [0, 4, 7, 10, 20],
+        "7(♯11)": [0, 4, 7, 10, 18],
+        "maj7(♯11)": [0, 4, 7, 11, 18],
+        "7sus4": [0, 5, 7, 10],
+        "13sus4": [0, 5, 7, 10, 14, 21],
+      };
+      const pc = (n) => ((n % 12) + 12) % 12,
+        flatNames = names,
+        sharpNames = [
+          "C",
+          "C♯",
+          "D",
+          "D♯",
+          "E",
+          "F",
+          "F♯",
+          "G",
+          "G♯",
+          "A",
+          "A♯",
+          "B",
+        ];
+      const tonic = () => +$("center").value,
+        modeName = () => $("scaleMode").value,
+        scaleSet = () => scales[modeName()].map((n) => pc(n + tonic()));
+      function spell(n) {
+        return ([1, 3, 5, 8, 10].includes(tonic()) ? flatNames : sharpNames)[
+          pc(n)
+        ];
+      }
+      const meta = [],
+        lookup = new Map();
+      function register(i, r, q, b) {
+        let ints = qualities[q];
+        meta[i] = { r, q, b, pcs: ints.map((n) => pc(n + r)) };
+        lookup.set(`${r}|${q}|${b}`, i);
+        let upper = [
+          ...new Set(ints.filter((n) => n !== 0).map((n) => 12 + pc(r + n))),
+        ].sort((a, b) => a - b);
+        let full = [b, ...upper];
+        if (b !== r) full.push(12 + r);
+        chords[i][2] = [...new Set(full)].sort((a, b) => a - b);
+        chords[i][3] = upper;
+        roots[i] = r;
+      }
+      const parseRoot = (s) => {
+        let m = s.match(/^([A-G])([♭♯]?)/);
+        return [
+          pc(
+            { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] +
+              (m[2] === "♭" ? -1 : m[2] === "♯" ? 1 : 0)
+          ),
+          m[0].length,
+        ];
+      };
+      for (let i = 0; i < chords.length; i++) {
+        let n = chords[i][0],
+          [r, len] = parseRoot(n),
+          q = n.slice(len),
+          b = r;
+        let slash = q.match(/\/([A-G][♭♯]?)$/);
+        if (slash) {
+          b = parseRoot(slash[1])[0];
+          q = q.slice(0, -slash[0].length);
+        }
+        if (n === "Am/G") q = "m7";
+        register(i, r, q, b);
+      }
+      function getChord(r, q, b = r) {
+        r = pc(r);
+        b = pc(b);
+        let k = `${r}|${q}|${b}`;
+        if (lookup.has(k)) return lookup.get(k);
+        let i = chords.length;
+        chords.push([names[r] + q, "", [], [], "", ""]);
+        register(i, r, q, b);
+        return i;
+      }
+      for (let r = 0; r < 12; r++)
+        for (let q of Object.keys(qualities)) {
+          getChord(r, q);
+          if (["", "m", "maj7", "m7", "7", "maj9", "m9"].includes(q))
+            for (let t of qualities[q].filter((n) => n > 0 && n < 12))
+              getChord(r, q, pc(r + t));
+        }
+      function chordName(i) {
+        let m = meta[i];
+        return spell(m.r) + m.q + (m.b !== m.r ? "/" + spell(m.b) : "");
+      }
+      function degree(r) {
+        let d = pc(r - tonic()),
+          a = scales[modeName()],
+          ix = a.indexOf(d);
+        if (ix >= 0) return ["I", "II", "III", "IV", "V", "VI", "VII"][ix];
+        return [
+          "I",
+          "♭II",
+          "II",
+          "♭III",
+          "III",
+          "IV",
+          "♯IV",
+          "V",
+          "♭VI",
+          "VI",
+          "♭VII",
+          "VII",
+        ][d];
+      }
+      roman = function (i) {
+        let m = meta[i],
+          q = m.q,
+          d = degree(m.r),
+          minor =
+            (q.startsWith("m") && !q.startsWith("maj")) || q.startsWith("dim");
+        if (minor) d = d.toLowerCase();
+        return (
+          d +
+          (q === "dim"
+            ? "°"
+            : q === "dim7"
+            ? "°7"
+            : q === "m7♭5"
+            ? "ø7"
+            : minor
+            ? q.slice(1)
+            : q) +
+          (m.b !== m.r ? "/" + spell(m.b) : "")
+        );
+      };
+      function inScale(i) {
+        return (
+          meta[i].pcs.every((n) => scaleSet().includes(n)) &&
+          scaleSet().includes(meta[i].b)
+        );
+      }
+      const dominant = (m) =>
+        ["7", "9", "13", "7(♭9)", "7(♯9)", "7(♭13)", "7(♯11)"].includes(m.q);
+      const minorChord = (m) => m.q === "m" || /^m(7|9|11|6|\()/.test(m.q);
+      const oldRender = render;
+      render = function () {
+        oldRender();
+        let m = meta[selected];
+        $("name").textContent = chordName(selected);
+        $("roman").textContent = roman(selected);
+        $("description").textContent =
+          "Chord tones: " + m.pcs.map(spell).join(" · ");
+        $("tip").textContent =
+          (inScale(selected)
+            ? "All chord tones belong to the selected scale."
+            : "Contains chromatic tones relative to the selected scale.") +
+          ($("mode").value === "rootless"
+            ? " Supply root or inversion bass separately."
+            : "");
+        $("notes").replaceChildren(
+          ...active().map((n) =>
+            el("span", spell(n) + (+$("oct").value + Math.floor(n / 12)))
+          )
+        );
+      };
+      // Rewrite displayed names when changing key; MIDI and audio use absolute pitches.
+      const originalNames = chords.map((c) => c[0]);
+      const sectionKeys = Object.fromEntries(
+        Object.keys(project).map((k) => [k, { root: 0, mode: "Ionian" }])
+      );
+      let lastSection = $("section").value;
+      try {
+        let st = JSON.parse(localStorage.getItem("harmony-v4-state"));
+        if (st) {
+          if (
+            Object.keys(project).every(
+              (k) =>
+                Array.isArray(st.project[k]) &&
+                st.project[k].every(
+                  (x) => meta[x.id] && Number.isInteger(x.beats) && x.beats > 0
+                )
+            )
+          )
+            project = st.project;
+          Object.assign(sectionKeys, st.keys);
+        }
+      } catch (e) {}
+      function persist() {
+        try {
+          localStorage.setItem(
+            "harmony-v4-state",
+            JSON.stringify({ project, keys: sectionKeys })
+          );
+        } catch (e) {}
+      }
+      for (let r = 0; r < 12; r++) {
+        let o = el(
+          "option",
+          names[r] + (names[r] !== sharpNames[r] ? " / " + sharpNames[r] : "")
+        );
+        o.value = r;
+        $("center").append(o);
+        $("rootFilter").append(o.cloneNode(true));
+      }
+      for (let k of Object.keys(scales)) {
+        let o = el(
+          "option",
+          k === "Ionian"
+            ? "Ionian (major)"
+            : k === "Aeolian"
+            ? "Aeolian (natural minor)"
+            : k
+        );
+        o.value = k;
+        $("scaleMode").append(o);
+      }
+      for (let q of Object.keys(qualities)) {
+        let o = el("option", q || "Major triad");
+        o.value = q;
+        $("qualityFilter").append(o);
+      }
+      const inversionToggle = el("label");
+      inversionToggle.innerHTML =
+        '<input type="checkbox" id="inversions"> Include inversions';
+      $("qualityFilter").parentNode.after(inversionToggle);
+      function setControls() {
+        let k = sectionKeys[$("section").value];
+        $("center").value = k.root;
+        $("scaleMode").value = k.mode;
+      }
+      function palette() {
+        let p = $("palette"),
+          choices = $("choices");
+        p.replaceChildren();
+        choices.replaceChildren();
+        let relevant = new Set(
+          [...chosen]
+            .flatMap((k) => profiles[k].ch)
+            .map((n) => {
+              let i = ids[n];
+              return meta[i]?.q;
+            })
+        );
+        for (let i = 0; i < meta.length; i++) {
+          let m = meta[i];
+          if (!$("inversions").checked && m.r !== m.b) continue;
+          if ($("inScale").checked && !inScale(i)) continue;
+          if ($("rootFilter").value !== "all" && m.r !== +$("rootFilter").value)
+            continue;
+          if (
+            $("qualityFilter").value !== "all" &&
+            m.q !== $("qualityFilter").value
+          )
+            continue;
+          if ($("filterStyle").checked && chosen.size && !relevant.has(m.q))
+            continue;
+          let b = el("button", chordName(i), "tile");
+          b.draggable = true;
+          b.onclick = () => add(i);
+          b.ondragstart = (e) => {
+            drag = { type: "palette", id: i };
+            e.dataTransfer.setData("text/plain", String(i));
+          };
+          b.ondragend = () => (drag = null);
+          if (chosen.size && relevant.has(m.q))
+            b.style.borderColor = "var(--accent)";
+          b.append(el("small", roman(i)));
+          p.append(b);
+          let c = el("button", chordName(i));
+          c.onclick = () => select(i);
+          choices.append(c);
+        }
+        if (!p.children.length)
+          p.append(el("p", "No matching chords. Change the filters."));
+        $("scaleInfo").textContent =
+          "Scale: " +
+          scaleSet().map(spell).join(" · ") +
+          " | " +
+          meta.length +
+          " chord voicings available across all roots. Uncheck in-scale to explore chromatic harmony.";
+      }
+      const prevStyles = updateStyles;
+      updateStyles = function () {
+        $("palette").replaceChildren();
+        prevStyles();
+        palette();
+      };
+      $("filterStyle").onchange = updateStyles;
+      function feedback(out, h, d) {
+        let e = el("div", undefined, "feedback");
+        e.append(el("b", h), el("span", d));
+        out.append(e);
+      }
+      analyze = function () {
+        let a = list(),
+          out = $("analysis");
+        out.replaceChildren();
+        if (!a.length) {
+          out.append(el("p", "Add chords to see analysis."));
+          return;
+        }
+        let beats = a.reduce((s, x) => s + x.beats, 0);
+        out.append(
+          el(
+            "p",
+            `${spell(tonic())} ${modeName()} · ${beats / 4} bars · ${Math.round(
+              (beats * 60) / (+$("builderBpm").value || 76)
+            )} seconds`
+          )
+        );
+        let sc = scaleSet();
+        a.forEach((x, i) => {
+          let m = meta[x.id],
+            next = a[i + 1],
+            n = next && meta[next.id],
+            chrom = m.pcs.filter((p) => !sc.includes(p)),
+            fn = roman(x.id);
+          let desc = [];
+          if (m.r === tonic())
+            desc.push("Tonic-root chord; possible point of rest.");
+          if (dominant(m)) {
+            let target = pc(m.r + 5);
+            desc.push(
+              "Dominant-quality chord: potential V of " +
+                spell(target) +
+                (target === tonic() ? " (tonic)." : ".")
+            );
+            if (n && n.r === target) {
+              fn = "V" + m.q + (target === tonic() ? "" : "/" + degree(target));
+              desc.push("Resolves by descending fifth.");
+            } else if (n && m.r === pc(tonic() + 7) && n.r === pc(tonic() + 9))
+              desc.push("Possible deceptive resolution.");
+            if (n && pc(m.r - n.r) === 1)
+              desc.push("Possible tritone-substitute resolution.");
+            if (n && pc(n.r - m.r) === 2 && n.r === tonic())
+              desc.push("Possible backdoor dominant.");
+          }
+          if (chrom.length)
+            desc.push(
+              "Outside scale: " +
+                chrom.map(spell).join(", ") +
+                ". Possible mixture, secondary function or chromatic color."
+            );
+          else desc.push("Diatonic chord tones.");
+          if (n) {
+            let common = m.pcs.filter((p) => n.pcs.includes(p));
+            desc.push(
+              "Bass " +
+                spell(m.b) +
+                " → " +
+                spell(n.b) +
+                ". Common tones: " +
+                (common.map(spell).join(", ") || "none") +
+                "."
+            );
+            if (
+              m.r === n.r &&
+              m.pcs.includes(pc(m.r + 4)) &&
+              n.pcs.includes(pc(n.r + 3))
+            )
+              desc.push("Major-to-minor color change.");
+            if (m.r === pc(tonic() + 5) && minorChord(m) && n.r === tonic())
+              desc.push("Minor plagal resolution.");
+            if (minorChord(m) && dominant(n) && pc(m.r - n.r) === 7)
+              desc.push("Possible ii–V targeting " + spell(pc(n.r + 5)) + ".");
+          }
+          feedback(out, `${i + 1}. ${chordName(x.id)} · ${fn}`, desc.join(" "));
+        });
+        for (let name of chosen)
+          feedback(out, name + " perspective", profiles[name].tips);
+        feedback(
+          out,
+          "Interpretation",
+          "Roman numerals are relative to the selected mode; functions depend on melody and context. Chromatic chords are not mistakes."
+        );
+      };
+      const oldDraw = draw;
+      draw = function () {
+        oldDraw();
+        list().forEach((x, i) => {
+          let card = $("timeline").children[i];
+          if (card) {
+            card.querySelector("button").textContent = chordName(x.id);
+          }
+        });
+      };
+      refresh = function () {
+        persist();
+        draw();
+        analyze();
+      };
+      function changeKey() {
+        halt();
+        sectionKeys[$("section").value] = { root: tonic(), mode: modeName() };
+        palette();
+        render();
+        refresh();
+      }
+      $("center").onchange = changeKey;
+      $("scaleMode").onchange = changeKey;
+      for (let id of ["inScale", "rootFilter", "qualityFilter", "inversions"])
+        $(id).onchange = palette;
+      $("section").onchange = () => {
+        halt();
+        lastSection = $("section").value;
+        setControls();
+        palette();
+        render();
+        refresh();
+      };
+      $("transpose").onclick = () => {
+        let raw = prompt(
+          "Transpose section by semitones (-12 to 12). Example: +2 moves C to D.",
+          "2"
+        );
+        if (raw === null) return;
+        let delta = Number(raw);
+        if (!Number.isInteger(delta) || Math.abs(delta) > 12) return;
+        halt();
+        for (let x of list()) {
+          let m = meta[x.id];
+          x.id = getChord(m.r + delta, m.q, m.b + delta);
+        }
+        $("center").value = pc(tonic() + delta);
+        changeKey();
+      };
+      $("example").onchange = () => {
+        let e = $("example").value;
+        if (!examples[e]) return;
+        halt();
+        let root = tonic(),
+          base = e === "bridge" ? 9 : 0;
+        if (e === "bridge") $("scaleMode").value = "Aeolian";
+        else $("scaleMode").value = "Ionian";
+        let delta = root - base;
+        project[$("section").value] = examples[e].map((n, i) => {
+          let m = meta[ids[n]];
+          return {
+            id: getChord(m.r + delta, m.q, m.b + delta),
+            beats: e === "seven" && (i === 0 || i === 5) ? 8 : 4,
+          };
+        });
+        $("example").value = "";
+        changeKey();
+      };
+      $("copyBuilder").onclick = async () => {
+        let t = list()
+          .map((x) => chordName(x.id) + " (" + x.beats + " beats)")
+          .join(" → ");
+        try {
+          await navigator.clipboard.writeText(t);
+          $("builderStatus").textContent = "Copied.";
+        } catch (e) {
+          $("builderStatus").textContent = t;
+        }
+      };
+      setControls();
+      updateStyles();
+      render();
+      refresh();
+    </script>
+  </body>
+</html>
